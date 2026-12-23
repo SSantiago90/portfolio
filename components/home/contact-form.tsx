@@ -15,14 +15,17 @@ import {
 import { Pencil, Send } from "lucide-react";
 import { useState } from "react";
 
-export default function ContactForm() {
+import { dictionaries, type Locale } from "@/data/locales";
+
+export default function ContactForm({ locale = "en" }: { locale?: Locale }) {
+  const { contact } = dictionaries[locale];
   const [state, handleSubmit] = useForm("xkgjzdpn");
   const [isHover, setIsHover] = useState(false);
 
   return (
     <Dialog>
       <div className="flex items-center gap-1 flex-wrap py-2">
-        <p className="text-md font-main">Or you can </p>
+        <p className="text-md font-main">{contact.or} </p>
         <DialogTrigger
           onMouseEnter={() => setIsHover(true)}
           onMouseLeave={() => setIsHover(false)}
@@ -32,7 +35,7 @@ export default function ContactForm() {
           <p
             className={`text-md font-main dark:decoration-white  dark:hover:decoration-white hover:underline decoration-dashed underline-offset-8 cursor-pointer`}
           >
-            <strong>text me right here!</strong>
+            <strong>{contact.text}</strong>
             <Pencil
               style={{ visibility: isHover ? "visible" : "hidden" }}
               size={26}
@@ -45,35 +48,35 @@ export default function ContactForm() {
         {state.succeeded ? (
           <DialogHeader>
             <DialogTitle className="text-xl">
-              Thanks for reaching out!
+              {contact.thanks}
             </DialogTitle>
             <DialogDescription>
-              I&apos;ll get back to you shortly!
+              {contact.reply}
             </DialogDescription>
           </DialogHeader>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-xl">Leave me a message</DialogTitle>
+              <DialogTitle className="text-xl">{contact.leave}</DialogTitle>
               <DialogDescription>
-                I&apos;ll get back to you shortly!
+                {contact.reply}
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <label htmlFor="mail" className="text-right">
-                  Email
+                  {contact.email}
                 </label>
                 <input
                   required
                   id="mail"
                   name="mail"
                   type="email"
-                  placeholder="jon@doe"
+                  placeholder={contact.emailPlaceholder}
                   className="col-span-3 px-2 py-1 dark:bg-zinc-800"
                 />
                 <ValidationError
-                  prefix="Email"
+                  prefix={contact.email}
                   field="mail"
                   errors={state.errors}
                 />
@@ -81,17 +84,17 @@ export default function ContactForm() {
 
               <div className="grid grid-cols-4 items-center gap-4 text-md">
                 <label htmlFor="message" className="text-right">
-                  Message
+                  {contact.message}
                 </label>
                 <textarea
                   required
                   id="message"
                   name="message"
-                  placeholder="Hi! I Love your work, let's create something together!..."
+                  placeholder={contact.messagePlaceholder}
                   className="col-span-3 px-2 py-1 min-h-24 dark:bg-zinc-800"
                 />
                 <ValidationError
-                  prefix="Message"
+                  prefix={contact.message}
                   field="message"
                   errors={state.errors}
                 />
@@ -99,11 +102,11 @@ export default function ContactForm() {
               <DialogFooter>
                 <DialogClose asChild>
                   <Button type="button" variant="secondary">
-                    Close
+                    {contact.close}
                   </Button>
                 </DialogClose>
                 <Button type="submit" className="mr-2">
-                  Send <Send size={20} />
+                  {contact.send} <Send size={20} />
                 </Button>
               </DialogFooter>
             </form>

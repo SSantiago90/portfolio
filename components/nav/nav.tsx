@@ -6,49 +6,32 @@ import { ThemeSwitcher } from "../theme/theme-switcher";
 import { useTheme } from "next-themes";
 import Link from "@/components/nav/TransitionLink";
 import clsx from "clsx";
-import sleep from "../util/sleep";
 import TopShade from "./top-shade";
 import BackgroundSwitcher from "../background/background-switcher";
 import { Button } from "../ui/button";
 import { Menu } from "lucide-react";
 
+import { developerSections, dictionaries, normalizePath, readRoute, routeFor } from "@/data/locales";
+
 export default function Nav() {
-  const path = usePathname();
-  const [activePath, setActivePath] = useState<string>(path);
-  const [isTransitioning, setIsTransitioning] = useState(false);
-  const [lastScrollY, setLastScrollY] = useState(0);
+  const path = normalizePath(usePathname());
+  const { locale, section } = readRoute(path);
+  const { nav: copy } = dictionaries[locale ?? "en"];
   const [hidden, setHidden] = useState(false);
   const [mouseOnTop, setMouseOnTop] = useState(false);
   const { theme } = useTheme();
 
-  useEffect(() => {
-    setActivePath(path);
-  }, [path]);
-
-  const links = [
-    {
-      path: "/",
-      text: "Me",
-    },
-    {
-      path: "/projects",
-      text: "Projects",
-    },
-    {
-      path: "/experience",
-      text: "Experience",
-    },
-    {
-      path: "/skills",
-      text: "Skills",
-    },
-  ];
+  const links = developerSections.map((entry) => ({
+    path: routeFor(entry, locale),
+    text: copy[entry],
+  }));
+  const instructor = { path: routeFor("instructor", locale), text: copy.instructor };
 
   const createLinkClasses = (link: { path: string; text: string }) => {
     return clsx(
       "transition-all duration-800 ease-in-out",
       "hover:border-border dark:hover:border-white rounded-base border-2 px-2 py-1 transition-colors",
-      link.path === activePath
+      link.path === path
         ? "border-border dark:border-white"
         : "border-transparent"
     );
@@ -57,29 +40,13 @@ export default function Nav() {
   const navClass = clsx(
     "animate-in-from-top",
     "text-text border-border",
-    "dark:border-white dark:text-white mx-auto flex w-max",
+    "dark:border-white dark:text-white mx-auto flex w-max max-w-full flex-wrap justify-center",
     "gap-5 rounded-base p-2.5 px-5 text-sm font-base sm:text-base w450:gap-4"
   );
 
-  async function onNavigation(href: string) {
-    setActivePath(href);
-
-    setIsTransitioning(true);
-    await sleep(800);
-    setIsTransitioning(false);
-  }
-
   useEffect(() => {
     const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY >= 20) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
-
-      setLastScrollY(currentScrollY);
+      setHidden(window.scrollY >= 20);
     };
 
     const handleMouseMove = (event: MouseEvent) => {
@@ -91,14 +58,15 @@ export default function Nav() {
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("mousemove", handleMouseMove);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("mousemove", handleMouseMove);
     };
-  }, [lastScrollY]);
+  }, []);
 
   return (
     <>
@@ -118,7 +86,7 @@ export default function Nav() {
             className="background-black pt-20 pb-3 -translate-y-3/4 flex"
           >
             <Menu />
-            MENU
+            {copy.menu}
           </Button>
         </div>
       </div>
@@ -133,10 +101,10 @@ export default function Nav() {
           {links.map((link) => {
             return (
               <Link
-                disabled={link.path === path || isTransitioning}
+                disabled={link.path === path}
+                aria-current={link.path === path ? "page" : undefined}
                 key={link.path}
                 className={createLinkClasses(link)}
-                onNavigation={() => onNavigation(link.path)}
                 href={link.path}
               >
                 {link.text}
@@ -145,6 +113,37 @@ export default function Nav() {
           })}
           <ThemeSwitcher />
           <BackgroundSwitcher />
+          <div className="flex basis-full justify-center items-center gap-5 w450:gap-4 md:basis-auto">
+            <Link
+              disabled={instructor.path === path}
+              aria-current={instructor.path === path ? "page" : undefined}
+              className={createLinkClasses(instructor)}
+              href={instructor.path}
+            >
+              {instructor.text}
+            </Link>
+            <div role="group" aria-label={copy.languages} className="flex items-center">
+              <Link
+                href={routeFor(section, "en")}
+                className={createLinkClasses({ path: routeFor(section, "en"), text: copy.en })}
+                aria-label={copy.english}
+                aria-current={locale !== "es" ? "page" : undefined}
+                disabled={locale === "en"}
+              >
+                {copy.en}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link
+                href={routeFor(section, "es")}
+                className={createLinkClasses({ path: routeFor(section, "es"), text: copy.es })}
+                aria-label={dictionaries.es.language === "es" ? copy.spanish : copy.spanishPreview}
+                aria-current={locale === "es" ? "page" : undefined}
+                disabled={locale === "es"}
+              >
+                {copy.es}
+              </Link>
+            </div>
+          </div>
         </nav>
       </div>
     </>

@@ -20,7 +20,8 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import useKeyPress from "@/hooks/useKeyPress";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { dictionaries, readRoute } from "@/data/locales";
 import { useTheme } from "next-themes";
 
 export default function RightclickMenu({
@@ -31,6 +32,8 @@ export default function RightclickMenu({
   const { toggleBgEffects, bgEffectsOn } = useUiContext();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
+  const { locale } = readRoute(usePathname());
+  const { context: copy, contact } = dictionaries[locale ?? "en"];
 
   useKeyPress(() => {
     toggleBgEffects();
@@ -49,14 +52,14 @@ export default function RightclickMenu({
       <ContextMenuTrigger>{children}</ContextMenuTrigger>
       <ContextMenuContent className="w-64">
         <ContextMenuLabel className="text-zinc-500 hover:cursor-default">
-          Theme
+          {copy.theme}
         </ContextMenuLabel>
         <ContextMenuCheckboxItem
           className="hover:cursor-pointer"
           checked={theme === "dark"}
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
         >
-          Dark Theme
+          {copy.dark}
           {theme === "dark" ? (
             <Moon size={16} className="ml-2" />
           ) : (
@@ -69,7 +72,7 @@ export default function RightclickMenu({
           onClick={toggleBgEffects}
           className="hover:cursor-pointer"
         >
-          Background Effects
+          {copy.background}
           {bgEffectsOn ? (
             <Lightbulb size={16} className="ml-2" />
           ) : (
@@ -79,14 +82,14 @@ export default function RightclickMenu({
         </ContextMenuCheckboxItem>
         <ContextMenuSeparator />
         <ContextMenuLabel className="text-zinc-500  hover:cursor-default">
-          Navigation
+          {copy.navigation}
         </ContextMenuLabel>
         <ContextMenuItem
           className="hover:cursor-pointer"
           inset
           onClick={() => router.back()}
         >
-          Back
+          {copy.back}
           <ContextMenuShortcut>⌘ ←</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem
@@ -94,7 +97,7 @@ export default function RightclickMenu({
           inset
           onClick={() => router.forward()}
         >
-          Forward
+          {copy.forward}
           <ContextMenuShortcut>⌘ →</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuItem
@@ -102,32 +105,32 @@ export default function RightclickMenu({
           onClick={() => window.location.reload()}
           inset
         >
-          Reload
+          {copy.reload}
           <ContextMenuShortcut>⌘ R</ContextMenuShortcut>
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuLabel className="text-zinc-500  hover:cursor-default">
-          Download Resume
+          {copy.download}
         </ContextMenuLabel>
         <ContextMenuItem className="hover:cursor-pointer" inset>
           <a
-            href="/files/Resume_Salkin_Santiago-2025.pdf"
+            href={contact.pdf}
             target="_blank"
             rel="noopener noreferrer"
             download
           >
-            PDF Resume
+            {copy.pdf}
           </a>
           <FileText size={16} className="ml-2" />
         </ContextMenuItem>
         <ContextMenuItem className="hover:cursor-pointer" inset>
           <a
-            href="/files/Resume_Salkin_Santiago-2025.odt"
+            href={contact.odt}
             target="_blank"
             rel="noopener noreferrer"
             download
           >
-            ODT Resume
+            {copy.odt}
           </a>
           <FileType size={16} className="ml-2" />
         </ContextMenuItem>

@@ -6,36 +6,40 @@ import {
   SiWhatsapp,
 } from "@icons-pack/react-simple-icons";
 
-export default function SocialLinks() {
+import { dictionaries, type Locale } from "@/data/locales";
+
+export default function SocialLinks({ locale = "en", instructor = false }: { locale?: Locale; instructor?: boolean }) {
+  const { contact } = dictionaries[locale];
   const links: { icon: IconType; href: string; type: string }[] = [
     {
       icon: SiGmail,
-      href: "mailto:salkinsantiago@gmail.com",
-      type: "Email",
+      href: contact.emailUrl,
+      type: contact.email,
     },
     {
       icon: SiLinkedin,
-      href: "https://www.linkedin.com/in/santiago-salkin-a2a5a689/",
-      type: "Linkedin",
+      href: contact.linkedinUrl,
+      type: contact.linkedin,
     },
     {
       icon: SiGithub,
-      href: "https://github.com/SSantiago90",
-      type: "Github",
+      href: contact.githubUrl,
+      type: contact.github,
     },
     {
       icon: SiWhatsapp,
-      href: "https://wa.me/5493434191727",
-      type: "Whatsapp",
+      href: contact.whatsappUrl,
+      type: contact.whatsapp,
     },
   ];
 
   return (
     <div className="mr-auto mt-2 flex w-full flex-wrap items-center gap-12">
-      {links.map((link) => {
+      {links.filter((link) => !instructor || link.icon !== SiGithub).map((link) => {
         return (
           <a
             target="_blank"
+            rel="noopener noreferrer"
             key={link.type}
             href={link.href}
             className="hover:text-black dark:hover:text-white text-zinc-500 dark:text-zinc-400 transition-colors duration-300"
